@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+
+        .register-card {
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-field:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-register {
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(to right, #4338ca, #6d28d9);
+            transform: translateY(-1px);
+        }
+
+        .password-strength {
+            height: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .password-container:hover .password-strength {
+            height: 6px;
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="register-card rounded-2xl p-8 w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Buat Akun Baru</h1>
+            <p class="text-gray-600">Isi data berikut untuk mendaftar</p>
+        </div>
+
+        <form method="POST" class="space-y-5">
+            <div class="grid grid-cols-1 gap-4">
+            <div class="space-y-1">
+                <label class="block text-sm font-medium text-gray-700">Username</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                        <i class="fas fa-at"></i>
+                    </span>
+                    <input type="text" name="username" required
+                        class="input-field w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div class="space-y-1 password-container">
+                <label class="block text-sm font-medium text-gray-700">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" name="password" required
+                        class="input-field w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <button type="button"
+                        class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="flex gap-1 mt-1">
+                    <div class="password-strength w-full bg-gray-200 rounded-full"></div>
+                    <div class="password-strength w-full bg-gray-200 rounded-full"></div>
+                    <div class="password-strength w-full bg-gray-200 rounded-full"></div>
+                    <div class="password-strength w-full bg-gray-200 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="block text-sm font-medium text-gray-700">Konfirmasi Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" name="confirm_password" required
+                        class="input-field w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div class="flex items-center">
+                <input type="checkbox" id="terms" required
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                <label for="terms" class="ml-2 block text-sm text-gray-700">
+                    Saya menyetujui <a href="#" class="text-indigo-600 hover:text-indigo-500">Syarat & Ketentuan</a>
+                </label>
+            </div>
+
+            <button type="submit"
+                class="btn-register w-full py-3 px-4 rounded-xl text-white font-medium transition-all duration-300 mt-2">
+                Daftar Sekarang
+            </button>
+
+            <div class="divider text-sm">sudah punya akun?</div>
+
+            <a href="{{ url_for('auth.login') }}"
+                class="block text-center social-btn py-2 px-4 rounded-lg bg-white text-gray-700 font-medium transition-all">
+                <i class="fas fa-sign-in-alt mr-2"></i>Masuk ke Akun
+            </a>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mt-6 p-3 bg-red-50 rounded-lg">
+            <ul class="text-red-600 text-sm">
+                {% for category, message in messages %}
+                <li class="flex items-start">
+                    <i class="fas fa-exclamation-circle mt-0.5 mr-2"></i>
+                    <span>{{ message }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <script>
+        // Toggle password visibility
+        document.querySelectorAll('[type="password"]').forEach((input, index) => {
+            const eyeBtn = input.nextElementSibling;
+            if (eyeBtn && eyeBtn.tagName === 'BUTTON') {
+                eyeBtn.addEventListener('click', () => {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    eyeBtn.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

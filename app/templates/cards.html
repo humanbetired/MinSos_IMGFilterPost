@@ -1,0 +1,178 @@
+{% macro render_comment_tree(comment, level=0) %}
+<div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 mb-3 border border-gray-200 dark:border-gray-700"
+    style="margin-left: '{{ level * 20 }}'px;">
+    <div class="flex justify-between items-center mb-1">
+        <strong class="text-gray-800 dark:text-white">{{ comment.username }}</strong>
+        <span class="text-xs text-muted dark:text-gray-400">{{ comment.created_at }}</span>
+    </div>
+    <p class="text-sm text-gray-700 dark:text-gray-200 mb-2 whitespace-pre-line">{{ comment.content }}</p>
+    <div class="flex gap-3 text-sm text-muted dark:text-gray-400">
+        <button id="comment-like-btn-{{ comment.id }}" onclick="likeComment('{{ comment.id }}')"
+            class="flex items-center gap-1 text-muted hover:text-red-500 transition-colors">
+            <i id="comment-like-icon-{{ comment.id }}" class="far fa-heart"></i>
+            <span id="comment-like-count-{{ comment.id }}">{{ comment.like_count }}</span>
+        </button>
+        <button onclick="startReply('{{ comment.id }}', '{{ comment.username }}')" class="hover:text-blue-500">
+            <i class="fas fa-reply"></i> Balas
+        </button>
+        {% if comment.can_delete %}
+        <button onclick="deleteComment('{{ comment.id }}')" class="hover:text-red-700">
+            <i class="fas fa-trash-alt"></i> Hapus
+        </button>
+        {% endif %}
+    </div>
+
+    {% if comment.replies %}
+    {% for reply in comment.replies %}
+    {{ render_comment_tree(reply, level + 1) }}
+    {% endfor %}
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% for post in posts %}
+<div id="post-{{ post.id }}" class="post-card bg-white dark:bg-gray-800 rounded-xl p-2 shadow-card animate-fadeIn">
+    <div class="flex justify-between items-start mb-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-white">
+                {{ post.user.username[0]|upper }}
+            </div>
+            <div>
+                <strong class="text-gray-800 dark:text-white block">{{ post.user.username }}</strong>
+                <small class="text-muted text-sm dark:text-gray-400">
+                    {% if post.created_at %}
+                    {{ post.created_at.strftime('%d %b %Y %H:%M') }}
+                    {% else %}
+                    Tidak diketahui
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+
+        {% if current_user.id == post.user.id or current_user.is_admin %}
+        <div class="relative">
+            <button onclick="toggleOptions('{{ post.id }}')"
+                class="w-8 h-8 rounded-full hover:bg-beige dark:hover:bg-gray-700 flex items-center justify-center transition-colors">
+                <i class="fas fa-ellipsis-h text-muted dark:text-gray-400"></i>
+            </button>
+            <div id="post-options-{{ post.id }}"
+                class="absolute right-0 mt-2 w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg hidden z-10 dropdown-content animate-scaleIn">
+                {% if current_user.id == post.user.id %}
+                <button onclick="openEditModal('{{ post.id }}', '{{ post.caption|e }}')"
+                    class="block w-full text-left px-4 py-3 hover:bg-beige dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-200">
+                    <i class="fas fa-edit mr-2"></i>Edit
+                </button>
+                <form action="{{ url_for('post.delete_post', post_id=post.id) }}" method="POST">
+                    <button type="submit"
+                        class="block w-full text-left px-4 py-3 text-red-500 hover:bg-beige dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Hapus
+                    </button>
+                </form>
+                {% elif current_user.is_admin %}
+                <form action="{{ url_for('admin.delete_post', post_id=post.id) }}" method="POST"
+                    onsubmit="return confirm('Admin: Hapus postingan ini?')">
+                    <button type="submit"
+                        class="block w-full text-left px-4 py-3 text-red-600 hover:bg-beige dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Admin Hapus
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% set words = (post.caption or '').split() %}
+    <div class="text-gray-700 dark:text-gray-200 mb-2">
+        {% if words | length > 30 %}
+        <span id="caption-preview-{{ post.id }}">
+            {{ words[:30] | join(' ') }}...
+        </span>
+        <span id="caption-full-{{ post.id }}" class="hidden">
+            {{ words | join(' ') }}
+        </span>
+        <button onclick="toggleCaption('{{ post.id }}')" class="text-gray-400 text-sm ml-1"
+            id="caption-toggle-{{ post.id }}">Selengkapnya</button>
+        {% else %}
+        {{ post.caption or 'Tanpa caption' }}
+        {% endif %}
+    </div>
+
+    <div class="overflow-hidden rounded-xl mb-4">
+        <img src="{{ url_for('static', filename='uploads/' + post.image) }}?v={{ timestamp|default(0) }}"
+            alt="Gambar postingan" class="w-full object-contain h-full">
+    </div>
+
+    <!-- Footer Buttons -->
+    <div class="flex items-center gap-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+        <button onclick="likePost('{{ post.id }}')" id="like-btn-{{ post.id }}"
+            class="flex items-center gap-2 text-muted hover:text-primary transition-colors">
+            <i id="like-icon-{{ post.id }}" class="{{ 'fas' if post.liked else 'far' }} fa-heart text-red-500"></i>
+            <span id="like-count-{{ post.id }}">{{ post.likes|length }}</span>
+        </button>
+
+
+        <button onclick="openCommentModal('{{ post.id }}')"
+            class="flex items-center gap-2 text-muted hover:text-primary transition-colors dark:text-gray-400">
+            <i class="far fa-comment"></i>
+            <span>{{ post.comments|length }}</span>
+        </button>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Modal Komentar -->
+<div id="commentModal"
+    class="fixed inset-0 bg-black/40 dark:bg-black/70 hidden items-center justify-center z-50 modal-backdrop">
+    <div
+        class="bg-white dark:bg-gray-800 w-full max-w-md rounded-xl shadow-xl p-6 relative animate-scaleIn max-h-[90vh] overflow-y-auto">
+        <h3 class="text-lg font-semibold text-center mb-4 dark:text-white">Komentar</h3>
+        <div id="modalCommentList" class="space-y-3 mb-4 text-sm text-gray-700 dark:text-gray-100">
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input type="text" id="modalCommentInput" placeholder="Tulis komentar..."
+                class="flex-1 border p-2 rounded text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-white dark:border-gray-600"
+                onkeydown="submitModalComment(event)">
+            <button class="btn btn-primary px-3 py-2" onclick="submitModalComment()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+        <button onclick="closeCommentModal()"
+            class="absolute top-3 right-4 text-muted hover:text-gray-600 dark:text-gray-300 dark:hover:text-white">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <input type="hidden" id="commentModalPostId">
+        <input type="hidden" id="commentParentId" value="">
+    </div>
+</div>
+
+
+<!-- Modal Edit Caption -->
+<div id="editModal"
+    class="fixed inset-0 bg-black/30 dark:bg-black/60 flex items-center justify-center p-4 hidden z-50 modal-backdrop">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-md animate-scaleIn p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-white">Edit Caption</h2>
+            <button onclick="closeEditModal()"
+                class="text-muted hover:text-gray-600 dark:text-gray-300 dark:hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="editForm" method="POST" action="{{ url_for('post.update_caption') }}">
+            <input type="hidden" name="post_id" id="modalPostId">
+            <textarea name="caption" id="modalCaption" rows="4"
+                class="input-field w-full mb-4 resize-none dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                placeholder="Tulis caption baru..."></textarea>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeEditModal()" class="btn btn-secondary px-5">
+                    Batal
+                </button>
+                <button type="submit" class="btn btn-primary px-5">
+                    Perbarui
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

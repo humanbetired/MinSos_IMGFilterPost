@@ -1,0 +1,23 @@
+{% extends "home.html" %}
+{% block content %}
+
+<h2 class="text-xl font-bold mb-4">🔔 Notifikasi</h2>
+
+{% if notifs %}
+<ul class="space-y-4">
+    {% for notif in notifs %}
+    <li class="p-4 bg-white dark:bg-gray-800 rounded shadow border border-gray-200 dark:border-gray-600">
+        <div class="text-sm">{{ notif.message }}</div>
+        <div class="text-xs text-muted mt-1">{{ notif.created_at.strftime('%d %b %Y %H:%M') }}</div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Belum ada notifikasi.</p>
+{% endif %}
+<form method="POST" action="{{ url_for('notification.mark_read') }}">
+    <button type="submit" class="text-sm text-blue-500 mb-4">Tandai semua sebagai dibaca</button>
+</form>
+
+
+{% endblock %}

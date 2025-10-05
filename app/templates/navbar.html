@@ -1,0 +1,72 @@
+<!-- Navbar -->
+<nav class="bg-white dark:bg-gray-900 py-4 px-6 fixed w-full z-10 shadow-sm dark:shadow-md">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-xl font-bold flex items-center gap-2 text-gray-800 dark:text-white">
+            <i class="fas fa-leaf"></i>
+            JudiSehat
+        </h1>
+
+        <div class="flex items-center gap-2">
+            <button id="darkModeToggle" onclick="toggleDarkMode()"
+                class="text-xl px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                <span id="themeIcon">🌙</span>
+            </button>
+
+            {% if current_user.is_authenticated %}
+            {% if not current_user.is_admin %}
+            <button onclick="openUploadModal()"
+                class="flex items-center gap-2 px-4 py-1.5 rounded-md border border-primary text-primary text-sm hover:bg-primary hover:text-white transition-colors duration-200">
+                <i class="fas fa-upload text-xs"></i>
+            </button>
+            {% endif %}
+
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="text-secondary font-medium hover:text-primary transition-colors dark:text-gray-200 dark:hover:text-primary">
+                <i class="fas fa-users-cog mr-2"></i>Kelola User
+            </a>
+            {% endif %}
+
+            <div class="relative">
+                <button onclick="toggleUserMenu()"
+                    class="flex items-center gap-2 text-muted hover:text-primary transition-colors dark:text-gray-400 dark:hover:text-white">
+                    <i class="fas fa-user-circle text-xl"></i>
+                    <span class="hidden md:inline">{{ current_user.username }}</span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+                <div id="userMenu"
+                    class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg hidden z-20 dropdown-content">
+                    <a href="{{ url_for('auth.logout') }}"
+                        class="block px-4 py-3 text-red-500 hover:bg-beige dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">
+                <i class="fas fa-sign-in-alt"></i>
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+                <i class="fas fa-user-plus "></i>
+            </a>
+            {% endif %}
+            <!-- Notifikasi Dropdown -->
+            <div class="relative">
+                <button onclick="toggleNotifDropdown()" class="relative text-muted dark:text-white">
+                    🔔
+                    {% if current_user.notifications|selectattr("is_read", "equalto", False)|list|length > 0 %}
+                    <span id="notif-badge" class="absolute top-0 right-0 bg-red-500 rounded-full w-2 h-2 animate-ping"></span>
+                    {% endif %}
+                </button>
+                <div id="notifDropdown"
+                    class="hidden absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white dark:bg-gray-800 rounded-xl shadow-xl z-50 p-4 space-y-3 text-sm text-gray-800 dark:text-gray-100">
+                
+                    <div id="notifList" class="space-y-2">Memuat...</div>
+                
+                    <button id="toggleNotifBtn" class="text-blue-500 text-sm hover:underline mt-2 hidden"
+                        onclick="toggleNotifView()">Lihat semua</button>
+                </div>
+            </div>             
+        </div>
+    </div>
+</nav>

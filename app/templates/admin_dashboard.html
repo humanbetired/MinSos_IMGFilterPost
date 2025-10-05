@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .admin-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn-delete {
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .header-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="header-gradient text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                <h1 class="text-xl font-bold">
+                    <i class="fas fa-shield-alt mr-2"></i>Admin Dashboard
+                </h1>
+                <nav>
+                    <a href="{{ url_for('home.home') }}" class="text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-home mr-1"></i>Beranda
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i class="fas fa-users mr-2 text-indigo-600"></i>Kelola Pengguna
+                </h2>
+                <div class="relative">
+                    <input type="text" id="userSearch" placeholder="Cari pengguna..."
+                        class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-transparent text-sm">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                </div>
+            </div>
+
+            <!-- User List -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div
+                    class="grid grid-cols-12 bg-gray-50 px-6 py-3 border-b border-gray-200 text-sm font-medium text-gray-600">
+                    <div class="col-span-8">Username</div>
+                    <div class="col-span-2 text-center">Status</div>
+                    <div class="col-span-2 text-right">Aksi</div>
+                </div>
+
+                <ul id="userList" class="divide-y divide-gray-200">
+                    {% for user in users %}
+                    <li class="admin-card px-6 py-4 hover:bg-gray-50">
+                        <div class="grid grid-cols-12 items-center">
+                            <div class="col-span-8 flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-4">
+                                    <i class="fas fa-user text-indigo-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">{{ user.username }}</p>
+                                    {% if user.created_at %}
+                                    <p class="text-sm text-gray-500">Terdaftar: {{ user.created_at.strftime('%d %b %Y')
+                                        }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-span-2 text-center">
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Aktif</span>
+                            </div>
+                            <div class="col-span-2 text-right">
+                                <a href="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                                    class="btn-delete inline-flex items-center px-3 py-1.5 rounded-lg text-red-600 hover:text-red-700 text-sm">
+                                    <i class="fas fa-trash-alt mr-1"></i> Hapus
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                {% if users|length >= 10 %}
+                <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                    <div class="text-sm text-gray-600">
+                        Menampilkan <span class="font-medium">1-{{ users|length }}</span> pengguna
+                    </div>
+                    <div class="flex space-x-2">
+                        <button
+                            class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            Selanjutnya
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Search script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("userSearch");
+            const userList = document.getElementById("userList");
+
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+                    const query = this.value.toLowerCase().trim();
+                    const users = userList.querySelectorAll("li");
+
+                    users.forEach(user => {
+                        const username = user.querySelector("p.font-medium").textContent.toLowerCase();
+                        user.style.display = username.includes(query) ? "" : "none";
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

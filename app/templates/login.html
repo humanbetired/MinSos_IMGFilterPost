@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+
+        .login-card {
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-field:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-login {
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(to right, #4338ca, #6d28d9);
+            transform: translateY(-1px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            color: #9ca3af;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .divider::before {
+            margin-right: 1rem;
+        }
+
+        .divider::after {
+            margin-left: 1rem;
+        }
+
+        .social-btn {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="login-card rounded-2xl p-8 w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Selamat Datang</h1>
+            <p class="text-gray-600">Silakan masuk ke akun Anda</p>
+        </div>
+
+        <form method="POST" class="space-y-5">
+            <div class="space-y-1">
+                <label class="block text-sm font-medium text-gray-700">Username</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <input type="text" name="username" required
+                        class="input-field w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="block text-sm font-medium text-gray-700">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" name="password" required
+                        class="input-field w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <!-- <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember"
+                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="remember" class="ml-2 block text-sm text-gray-700">Ingat saya</label>
+                </div>
+                <a href="#" class="text-sm text-indigo-600 hover:text-indigo-500">Lupa password?</a>
+            </div> -->
+
+            <button type="submit"
+                class="btn-login w-full py-3 px-4 rounded-xl text-white font-medium transition-all duration-300">
+                Masuk
+            </button>
+
+            <div class="divider text-sm">atau lanjutkan dengan</div>
+
+            <div class="grid grid-cols-1 gap-3">
+                <button type="button" class="social-btn flex items-center justify-center py-2 px-4 rounded-lg bg-white">
+                    <i class="fab fa-google text-red-500 mr-2"></i>
+                    <span>Google</span>
+                </button>
+            </div>
+        </form>
+
+        <p class="mt-6 text-center text-gray-600">
+            Belum punya akun? <a href="{{ url_for('auth.register') }}"
+                class="text-indigo-600 font-medium hover:text-indigo-500 transition-colors">Daftar sekarang</a>
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mt-6 p-3 bg-red-50 rounded-lg">
+            <ul class="text-red-600 text-sm">
+                {% for category, message in messages %}
+                <li class="flex items-start">
+                    <i class="fas fa-exclamation-circle mt-0.5 mr-2"></i>
+                    <span>{{ message }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% endwith %}
+    </div>
+</body>
+
+</html>
